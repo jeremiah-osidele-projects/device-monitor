@@ -1,0 +1,25 @@
+name: CI - Validate Bash Monitor Script
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Install ShellCheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: Lint Bash Script
+        run: make lint
+
+      - name: Run Monitor Script in DRY RUN mode
+        env:
+          DEVICE_IP: "127.0.0.1"
+          SLACK_WEBHOOK_URL: "DUMMY"
+        run: bash scripts/device_monitor.sh --dry-run
